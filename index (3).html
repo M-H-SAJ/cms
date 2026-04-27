@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContactVault — Contact Management Software</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0e0e0e;
+      --surface:  #141414;
+      --card:     #181818;
+      --border:   #262626;
+      --border2:  #1e1e1e;
+      --text:     #e4e0d8;
+      --muted:    #5a5a5a;
+      --soft:     #888880;
+      --accent:   #c8b89a;
+      --green:    #4a7c59;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 60px;
+      border-bottom: 1px solid var(--border2);
+      background: rgba(14,14,14,0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.9rem; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--text);
+    }
+
+    .logo-mark {
+      width: 28px; height: 28px;
+      border: 1px solid var(--border); border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--accent);
+    }
+
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 110px 24px 90px;
+    }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 32px;
+      display: flex; align-items: center; gap: 14px;
+      animation: rise 0.8s ease both;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; width: 28px; height: 1px; background: var(--border);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 400; line-height: 1.02; letter-spacing: -0.02em;
+      color: var(--text); margin-bottom: 8px;
+      animation: rise 0.8s 0.1s ease both;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+
+    .subtitle {
+      max-width: 440px; margin: 26px auto 52px;
+      font-size: 1.12rem; font-weight: 400; line-height: 1.85; color: var(--soft);
+      animation: rise 0.8s 0.2s ease both;
+    }
+
+    /* ── DOWNLOAD CARD ── */
+    .download-card {
+      width: 100%; max-width: 460px;
+      border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+      animation: rise 0.8s 0.3s ease both;
+    }
+
+    .card-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 26px; border-bottom: 1px solid var(--border2);
+      background: var(--card);
+    }
+
+    .file-icon { font-size: 20px; opacity: 0.75; }
+
+    .file-info { flex: 1; text-align: left; }
+    .file-name {
+      font-family: 'DM Mono', monospace; font-size: 0.75rem;
+      color: var(--text); margin-bottom: 3px;
+    }
+    .file-meta {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--muted); letter-spacing: 0.04em;
+    }
+
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+    .card-chips {
+      display: flex; border-bottom: 1px solid var(--border2); background: var(--surface);
+    }
+    .chip {
+      flex: 1; padding: 9px 4px;
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.06em; color: var(--muted); text-align: center;
+      border-right: 1px solid var(--border2); text-transform: uppercase;
+    }
+    .chip:last-child { border-right: none; }
+
+    .card-body { padding: 24px 26px; background: var(--card); }
+
+    .btn-download {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px 24px;
+      border: 1px solid var(--accent); background: transparent; color: var(--accent);
+      font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.16em;
+      text-transform: uppercase; cursor: pointer; text-decoration: none; border-radius: 1px;
+      transition: background 0.18s, color 0.18s;
+    }
+    .btn-download:hover { background: var(--accent); color: #0e0e0e; }
+
+    .launcher-label {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+      text-align: center; margin: 16px 0 10px;
+    }
+
+    .launcher-row { display: flex; gap: 8px; }
+
+    .btn-launcher {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 12px 8px;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 2px;
+      text-decoration: none; color: var(--soft);
+      font-family: 'DM Mono', monospace;
+      transition: border-color 0.18s, color 0.18s, background 0.18s;
+      text-align: center;
+    }
+    .btn-launcher:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,184,154,0.05); }
+
+    .os-icon { font-size: 18px; line-height: 1; }
+    .os-name { font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.5; }
+    .os-name small { font-size: 0.55rem; color: var(--muted); }
+
+    .req-note {
+      margin-top: 15px;
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--muted); line-height: 1.8; text-align: center; letter-spacing: 0.02em;
+    }
+    .req-note strong { color: var(--soft); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 20px;
+      max-width: 860px; margin: 64px auto 0; padding: 0 24px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+    .divider span {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+
+    /* ── SECTION ── */
+    .section { max-width: 860px; margin: 0 auto; padding: 60px 24px; }
+
+    .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 36px; }
+    .section-head h2 { font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; }
+    .section-num { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border2); border-radius: 2px; overflow: hidden;
+    }
+
+    .feature-card {
+      padding: 26px 22px;
+      border-right: 1px solid var(--border2); border-bottom: 1px solid var(--border2);
+      transition: background 0.18s;
+    }
+    .feature-card:nth-child(3n) { border-right: none; }
+    .feature-card:nth-child(n+4) { border-bottom: none; }
+    .feature-card:hover { background: var(--surface); }
+
+    .feature-glyph { font-size: 16px; margin-bottom: 14px; display: block; opacity: 0.6; }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 500; margin-bottom: 7px; }
+    .feature-card p { font-size: 0.85rem; color: var(--soft); line-height: 1.7; }
+
+    /* ── HOW TO RUN ── */
+    .steps { border: 1px solid var(--border2); border-radius: 2px; overflow: hidden; }
+
+    .step {
+      display: flex; gap: 22px;
+      padding: 26px 30px; border-bottom: 1px solid var(--border2);
+      align-items: flex-start; transition: background 0.18s;
+    }
+    .step:last-child { border-bottom: none; }
+    .step:hover { background: var(--surface); }
+
+    .step-num {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--muted); letter-spacing: 0.1em; padding-top: 3px; flex-shrink: 0; width: 22px;
+    }
+
+    .step-body { flex: 1; }
+    .step-body h4 { font-size: 1rem; font-weight: 500; margin-bottom: 10px; }
+
+    .code-line {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #111; border: 1px solid var(--border2); border-radius: 2px;
+      padding: 9px 13px;
+      font-family: 'DM Mono', monospace; font-size: 0.73rem; color: var(--accent);
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.06em; transition: color 0.2s; padding: 0; flex-shrink: 0;
+    }
+    .copy-btn:hover { color: var(--text); }
+
+    .step-desc { margin-top: 8px; font-size: 0.85rem; color: var(--soft); line-height: 1.7; }
+
+    /* ── HOSTING ── */
+    .hosting-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 1px; background: var(--border2); border: 1px solid var(--border2); border-radius: 2px; overflow: hidden;
+    }
+
+    .host-card { background: var(--card); padding: 26px 26px; transition: background 0.18s; }
+    .host-card:hover { background: var(--surface); }
+
+    .host-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .host-name { font-size: 1.05rem; font-weight: 500; }
+
+    .host-tag {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 3px 7px; border-radius: 2px;
+    }
+    .tag-free { border: 1px solid var(--green); color: var(--green); }
+    .tag-varies { border: 1px solid var(--muted); color: var(--muted); }
+
+    .host-card p { font-size: 0.86rem; color: var(--soft); line-height: 1.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border2); padding: 26px 48px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer p {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase;
+    }
+    .footer-right {
+      display: flex; align-items: center; gap: 7px;
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.06em; color: var(--green);
+    }
+    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 680px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      h1 { font-size: 2.8rem; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .feature-card:nth-child(3n) { border-right: 1px solid var(--border2); }
+      .feature-card:nth-child(2n) { border-right: none; }
+      .hosting-grid { grid-template-columns: 1fr; }
+      footer { padding: 22px 20px; }
+    }
+
+    @media (max-width: 420px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">📇</div>
+      ContactVault
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#howto">Setup</a>
+      <a href="#hosting">Hosting</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">Java Desktop Application &nbsp;·&nbsp; v1.0.0</div>
+
+    <h1>Contact<br/><em>Management</em></h1>
+
+    <p class="subtitle">
+      A clean, offline-first Java application to store, search and manage all your contacts. No cloud. No clutter. Just your data.
+    </p>
+
+    <div class="download-card">
+      <div class="card-header">
+        <div class="file-icon">☕</div>
+        <div class="file-info">
+          <div class="file-name">ContactManagementSoftware.jar</div>
+          <div class="file-meta">Executable JAR &nbsp;·&nbsp; Standalone Desktop App</div>
+        </div>
+        <div class="status-dot"></div>
+      </div>
+
+      <div class="card-chips">
+        <div class="chip">Java 8+</div>
+        <div class="chip">Windows</div>
+      </div>
+
+      <div class="card-body">
+        <a class="btn-download" href="/Users/dakshmahtani/Downloads/ContactManagementSystem.jar" download>
+          ↓ &nbsp; Download JAR
+        </a>
+
+        <div class="launcher-label">Double-click launchers</div>
+        <div class="launcher-row">
+          <a class="btn-launcher" href="/Users/dakshmahtani/Downloads/ContactManagementSystem.jar" download title="Windows">
+            <span class="os-icon">🪟</span>
+            <span class="os-name">Windows<br/><small>.bat</small></span>
+          </a>
+        </div>
+
+        <p class="req-note">
+          Requires <strong>Java Runtime Environment 11+</strong><br/>
+          Free download at <strong>adoptium.net</strong> if not installed
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span>Features</span></div>
+  <section class="section" id="features">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>What it does</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-glyph">＋</span>
+        <h3>Add Contacts</h3>
+        <p>Create entries with name, phone, email and address in a clean, distraction-free form.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-glyph">◎</span>
+        <h3>Search & Filter</h3>
+        <p>Find any contact instantly by name, number, or field — no delays, no cloud round-trips.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-glyph">✦</span>
+        <h3>Edit & Update</h3>
+        <p>Modify contact information at any time with a straightforward editing interface.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-glyph">◻</span>
+        <h3>Delete Entries</h3>
+        <p>Remove contacts individually or in bulk to keep your list accurate and tidy.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-glyph">▣</span>
+        <h3>Local Storage</h3>
+        <p>All data persists locally on your machine — private, offline, and always available.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-glyph">⬡</span>
+        <h3>Cross-Platform</h3>
+        <p>One JAR file. Runs identically on Windows JRE 8+.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span>Setup</span></div>
+  <section class="section" id="howto">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>How to run it</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h4>Download the JAR + your OS launcher</h4>
+          <p class="step-desc">Download <code style="font-family:'DM Mono',monospace;font-size:0.8em;color:var(--accent)">ContactManagementSoftware.jar</code> and the launcher for your OS (Windows → <code style="font-family:'DM Mono',monospace;font-size:0.8em;color:var(--accent)">.JAR)</code> Keep both files in the same folder.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h4>Verify Java is installed</h4>
+          <div class="code-line" onclick="copyCmd(this,'java -version')">
+            <span>java -version</span>
+            <button class="copy-btn">copy</button>
+          </div>
+          <p class="step-desc">Java 11 or newer is required. Download free from <strong style="color:var(--text);font-weight:500">adoptium.net</strong> if needed.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+          <h4>Double-click the launcher — done ✦</h4>
+          <p class="step-desc">From now on just double-click the launcher file and your app opens instantly. No terminal, no commands, no fuss.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span>Hosting</span></div>
+  <section class="section" id="hosting">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>Ways to host it</h2>
+    </div>
+    <div class="hosting-grid">
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">GitHub Pages</div>
+          <span class="host-tag tag-free">Free</span>
+        </div>
+        <p>Host this page and JAR via a public GitHub repo. Gives you a permanent URL like <em>yourname.github.io/project</em>. Best all-round option.</p>
+      </div>
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">Netlify</div>
+          <span class="host-tag tag-free">Free</span>
+        </div>
+        <p>Drag and drop your folder onto Netlify's dashboard and get a live URL in under a minute. Supports custom domains on the free plan.</p>
+      </div>
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">GitHub Releases</div>
+          <span class="host-tag tag-free">Free</span>
+        </div>
+        <p>Upload the JAR as a Release asset. Provides versioned downloads with a changelog — ideal for open-source distribution.</p>
+      </div>
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">Vercel</div>
+          <span class="host-tag tag-free">Free</span>
+        </div>
+        <p>Deploy from a GitHub repo in one click. Fast global CDN, free SSL, and custom domain support on the hobby plan.</p>
+      </div>
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">Google Drive</div>
+          <span class="host-tag tag-free">Free</span>
+        </div>
+        <p>Upload the JAR and share a direct download link. Simplest option if you just need to send it to a specific group of people.</p>
+      </div>
+      <div class="host-card">
+        <div class="host-top">
+          <div class="host-name">Render / Railway</div>
+          <span class="host-tag tag-varies">Free tier</span>
+        </div>
+        <p>If you evolve the app into a Spring Boot backend, both platforms support Java with a free tier and simple deploy pipelines.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 ContactVault &nbsp;·&nbsp; All rights reserved</p>
+    <div class="footer-right">
+      <div class="footer-dot"></div>
+      Offline-ready · No data leaves your machine
+    </div>
+  </footer>
+
+  <script>
+    function copyCmd(el, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = el.querySelector('.copy-btn');
+        btn.textContent = 'copied';
+        setTimeout(() => btn.textContent = 'copy', 1800);
+      });
+    }
+  </script>
+
+</body>
+</html>
